@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Studio Blur – محرر صور احترافي للهاتف</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- خط عربي أنيق -->
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+  <!-- أيقونات Lucide الحديثة -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    * { font-family: 'Tajawal', sans-serif; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background-color: #09090b;
+      color: #f4f4f5;
+    }
+    /* خلفية ديناميكية متحركة بدرجات لونية فاخرة */
+    .animated-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+      background: linear-gradient(135deg, #0f0f12 0%, #1a1a24 25%, #2d2a1e 50%, #1a1a24 75%, #0f0f12 100%);
+      background-size: 400% 400%;
+      animation: gradientShift 18s ease infinite;
+    }
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    /* تأثيرات زجاجية عصرية */
+    .glass-panel {
+      background: rgba(20, 20, 28, 0.7);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+    .glass-card {
+      background: rgba(30, 30, 40, 0.6);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      transition: all 0.3s ease;
+    }
+    .glass-card:hover {
+      background: rgba(40, 40, 55, 0.7);
+      border-color: rgba(245, 158, 11, 0.3);
+      transform: translateY(-2px);
+      box-shadow: 0 15px 30px -10px rgba(0,0,0,0.6);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .pro-badge {
+      background: linear-gradient(135deg, #fbbf24, #d97706);
+      color: black;
+      font-weight: bold;
+      transition: all 0.3s ease;
+    }
+    .pro-badge:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 20px rgba(245, 158, 11, 0.5);
+    }
+    .float-animation {
+      animation: float 6s ease-in-out infinite;
+    }
+    @keyframes float {
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+      100% { transform: translateY(0px); }
+    }
+    .modal-overlay {
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(8px);
+      z-index: 100;
+    }
+    .screenshot-slider {
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+    }
+    .screenshot-slider > div {
+      scroll-snap-align: center;
+    }
+    /* أزرار التواصل بصور حقيقية */
+    .social-btn img {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
+    }
+    /* تنسيق الفيديو داخل المعرض - نسبة 9:16 */
+    .screenshot-slider .video-container {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      background: #000;
+    }
+    .screenshot-slider .video-container video {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    /* جميع بطاقات المعرض بنفس النسبة */
+    .screenshot-slider .slide-card {
+      aspect-ratio: 9 / 16;
+      overflow: hidden;
+    }
+    .screenshot-slider .slide-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  </style>
+</head>
+<body class="relative">
+
+  <!-- الخلفية المتحركة -->
+  <div class="animated-bg"></div>
+
+  <!-- ========== المحتوى الرئيسي ========== -->
+  <div class="relative z-10">
+
+    <!-- شريط علوي زجاجي -->
+    <header class="glass-panel sticky top-0 z-30 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <img src="https://i.top4top.io/p_3765xbqqg0.png" alt="Studio Blur Logo" class="w-8 h-8 rounded-lg shadow-md" referrerpolicy="no-referrer">
+        <h1 class="text-xl font-bold bg-gradient-to-r from-amber-400 to-amber-200 bg-clip-text text-transparent">Studio Blur</h1>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="openProModal()" class="pro-badge px-4 py-1.5 rounded-full text-sm flex items-center gap-1 shadow-lg">
+          <i data-lucide="crown" class="w-4 h-4"></i> <span>Pro</span>
+        </button>
+        <button onclick="openModal('privacy')" class="p-2 rounded-xl glass-card text-zinc-300 hover:text-white transition">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- قسم الهيرو -->
+    <section class="pt-12 pb-6 px-4 text-center">
+      <div class="inline-block p-1 bg-gradient-to-r from-amber-500 to-amber-600 rounded-2xl shadow-xl float-animation mb-6">
+        <img src="https://i.top4top.io/p_3765xbqqg0.png" alt="Studio Blur Icon" class="w-24 h-24 md:w-32 md:h-32 rounded-xl" referrerpolicy="no-referrer">
+      </div>
+      <h2 class="text-3xl md:text-5xl font-extrabold mb-3 leading-tight">
+        <span class="bg-gradient-to-r from-white to-zinc-400 bg-clip-text text-transparent">احتراف التصوير</span><br>
+        <span class="bg-gradient-to-r from-amber-400 to-amber-200 bg-clip-text text-transparent">بين يديك مع Studio Blur</span>
+      </h2>
+      <p class="text-zinc-400 text-sm md:text-lg max-w-2xl mx-auto mb-8">
+        حوّل صورك إلى أعمال فنية سينمائية باستخدام أحدث تقنيات الضبابية الحركية والفلاتر الاحترافية.
+        صُمم التطبيق ليمنحك تحكماً كاملاً في عمق المجال والمؤثرات البصرية دون تعقيد.
+      </p>
+      
+      <div class="flex flex-wrap justify-center gap-4">
+        <a href="https://apkpure.com/p/blur.studio" target="_blank" class="glass-card px-6 py-3 rounded-xl font-bold text-lg flex items-center gap-2 bg-amber-500/10 hover:bg-amber-500/20 border-amber-500/30 transition">
+          <i data-lucide="download" class="w-5 h-5"></i> تحميل من APKPure
+        </a>
+        <a href="https://www.mediafire.com/file/0e8bv8e6b7qcyzo/app4004377-co7qhg.apk/file" target="_blank" class="glass-card px-6 py-3 rounded-xl font-bold text-lg flex items-center gap-2 bg-blue-500/10 hover:bg-blue-500/20 border-blue-500/30 transition">
+          <i data-lucide="hard-drive" class="w-5 h-5"></i> تحميل من MediaFire
+        </a>
+      </div>
+    </section>
+
+    <!-- معرض الصور + الفيديو (سلايدر موحد - الفيديو أولاً) -->
+    <section class="px-4 py-8 max-w-5xl mx-auto">
+      <h3 class="text-2xl font-bold mb-4 text-center">لقطات من تطبيق Studio Blur</h3>
+      <div class="screenshot-slider flex gap-4 overflow-x-auto pb-4 no-scrollbar">
+        
+        <!-- الفيديو أولاً بنسبة 9:16 -->
+        <div class="min-w-[200px] md:min-w-[240px] rounded-2xl shadow-2xl border border-zinc-800 video-container slide-card">
+          <video controls poster="https://i.top4top.io/p_3765xbqqg0.png">
+            <source src="https://e.top4top.io/m_3765uvvee0.mp4" type="video/mp4">
+            متصفحك لا يدعم تشغيل الفيديو.
+          </video>
+        </div>
+
+        <!-- الصور بنفس النسبة -->
+        <div class="min-w-[200px] md:min-w-[240px] rounded-2xl shadow-2xl border border-zinc-800 slide-card">
+          <img src="https://e.top4top.io/p_37651490i0.png" alt="Studio Blur Screenshot 1" referrerpolicy="no-referrer">
+        </div>
+        <div class="min-w-[200px] md:min-w-[240px] rounded-2xl shadow-2xl border border-zinc-800 slide-card">
+          <img src="https://f.top4top.io/p_3765e0s0h1.png" alt="Studio Blur Screenshot 2" referrerpolicy="no-referrer">
+        </div>
+        <div class="min-w-[200px] md:min-w-[240px] rounded-2xl shadow-2xl border border-zinc-800 slide-card">
+          <img src="https://g.top4top.io/p_3765k09i42.png" alt="Studio Blur Screenshot 3" referrerpolicy="no-referrer">
+        </div>
+        <div class="min-w-[200px] md:min-w-[240px] rounded-2xl shadow-2xl border border-zinc-800 slide-card">
+          <img src="https://h.top4top.io/p_3765uq9ri3.png" alt="Studio Blur Screenshot 4" referrerpolicy="no-referrer">
+        </div>
+        <div class="min-w-[200px] md:min-w-[240px] rounded-2xl shadow-2xl border border-zinc-800 slide-card">
+          <img src="https://i.top4top.io/p_3765szwmn4.png" alt="Studio Blur Screenshot 5" referrerpolicy="no-referrer">
+        </div>
+
+      </div>
+    </section>
+
+    <!-- قسم المميزات -->
+    <section class="px-4 py-8 max-w-6xl mx-auto">
+      <h3 class="text-2xl font-bold mb-8 text-center">لماذا Studio Blur؟</h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="glass-card p-6 rounded-2xl text-center">
+          <i data-lucide="focus" class="w-10 h-10 mx-auto text-amber-400 mb-3"></i>
+          <h4 class="text-lg font-bold mb-2">ضبابية حركية ذكية</h4>
+          <p class="text-zinc-400 text-sm">فرشاة تفاعلية تمنحك تحكماً دقيقاً في تمويه الخلفية وعزل العناصر بدقة فائقة.</p>
+        </div>
+        <div class="glass-card p-6 rounded-2xl text-center">
+          <i data-lucide="sparkles" class="w-10 h-10 mx-auto text-amber-400 mb-3"></i>
+          <h4 class="text-lg font-bold mb-2">فلاتر سينمائية احترافية</h4>
+          <p class="text-zinc-400 text-sm">أكثر من 15 فلتراً مستوحى من أشهر الأفلام والبرامج، تمنح صورك طابعاً درامياً أو حيوياً بلمسة واحدة.</p>
+        </div>
+        <div class="glass-card p-6 rounded-2xl text-center">
+          <i data-lucide="eraser" class="w-10 h-10 mx-auto text-amber-400 mb-3"></i>
+          <h4 class="text-lg font-bold mb-2">ممحاة دقيقة الاستعادة</h4>
+          <p class="text-zinc-400 text-sm">أداة محو ذكية تعيد تفاصيل الصورة الأصلية بسلاسة، مع تأثير حواف ناعم وتدريجي.</p>
+        </div>
+        <div class="glass-card p-6 rounded-2xl text-center">
+          <i data-lucide="layers" class="w-10 h-10 mx-auto text-amber-400 mb-3"></i>
+          <h4 class="text-lg font-bold mb-2">أنماط ضبابية متعددة</h4>
+          <p class="text-zinc-400 text-sm">ضبابية غاوسية، دائرية، تكبيرية، Tilt-Shift، اتجاهية، وعدسة. لكل منها طابعه الخاص.</p>
+        </div>
+        <div class="glass-card p-6 rounded-2xl text-center">
+          <i data-lucide="smartphone" class="w-10 h-10 mx-auto text-amber-400 mb-3"></i>
+          <h4 class="text-lg font-bold mb-2">تجربة هاتفية محسّنة</h4>
+          <p class="text-zinc-400 text-sm">واجهة مصممة خصيصاً للجوال، تدعم اللمس المتعدد، الإيماءات، والتكبير/التصغير السلس.</p>
+        </div>
+        <div class="glass-card p-6 rounded-2xl text-center">
+          <i data-lucide="download-cloud" class="w-10 h-10 mx-auto text-amber-400 mb-3"></i>
+          <h4 class="text-lg font-bold mb-2">تصدير عالي الجودة</h4>
+          <p class="text-zinc-400 text-sm">احفظ صورك بدقة كاملة تصل إلى 4K، مع إمكانية اختيار مستوى الضغط المناسب.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- قسم التقييمات والإحصائيات -->
+    <section class="px-4 py-8 max-w-4xl mx-auto text-center">
+      <div class="glass-panel rounded-3xl p-6 md:p-8">
+        <div class="flex flex-wrap justify-center gap-6 mb-4">
+          <div>
+            <span class="text-3xl font-extrabold text-amber-400">4.8</span>
+            <div class="flex justify-center text-amber-400 mt-1">
+              <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+              <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+              <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+              <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+              <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+            </div>
+            <span class="text-xs text-zinc-400">متوسط التقييم</span>
+          </div>
+          <div>
+            <span class="text-3xl font-extrabold text-amber-400">+50,000</span>
+            <p class="text-xs text-zinc-400 mt-1">عملية تحميل</p>
+          </div>
+          <div>
+            <span class="text-3xl font-extrabold text-amber-400">2,450</span>
+            <p class="text-xs text-zinc-400 mt-1">تقييم</p>
+          </div>
+        </div>
+        <p class="text-zinc-300 text-sm">"أفضل تطبيق لتحرير الصور على الهاتف. سهل الاستخدام ويعطي نتائج مبهرة!" – أحد المستخدمين</p>
+      </div>
+    </section>
+
+    <!-- قسم المطور -->
+    <section class="px-4 py-8 max-w-4xl mx-auto">
+      <div class="glass-panel rounded-3xl p-6 md:p-8 flex flex-col md:flex-row items-center gap-6">
+        <img src="https://k.top4top.io/p_3765vota96.png" alt="المطور محمد النجاعي" class="w-24 h-24 md:w-32 md:h-32 rounded-full object-cover border-2 border-amber-500/40 shadow-xl" referrerpolicy="no-referrer">
+        <div class="text-center md:text-right flex-1">
+          <h4 class="text-xl font-bold">محمد النجاعي</h4>
+          <p class="text-sm text-zinc-400 mb-3">مطور تطبيق Studio Blur</p>
+          <p class="text-zinc-300 text-sm leading-relaxed mb-4">
+            أسعى دائماً لتقديم أدوات إبداعية احترافية تمنح المستخدمين تجربة تحرير صور استثنائية على هواتفهم.
+            لا تتردد في التواصل معي عبر المنصات أدناه.
+          </p>
+          <div class="flex justify-center md:justify-start gap-3 flex-wrap">
+            <!-- أزرار بصور حقيقية للمنصات -->
+            <a href="https://www.facebook.com/mouhamed.njai25" target="_blank" class="social-btn glass-card p-2 rounded-full hover:bg-amber-500/20 transition" title="فيسبوك">
+              <img src="https://cdn.jsdelivr.net/npm/simple-icons@v8/icons/facebook.svg" alt="Facebook" style="filter: invert(1); width: 24px; height: 24px;">
+            </a>
+            <a href="https://www.instagram.com/mouhamed.njai25?igsh=czE5MDR5YTN4ODNi" target="_blank" class="social-btn glass-card p-2 rounded-full hover:bg-amber-500/20 transition" title="انستغرام">
+              <img src="https://cdn.jsdelivr.net/npm/simple-icons@v8/icons/instagram.svg" alt="Instagram" style="filter: invert(1); width: 24px; height: 24px;">
+            </a>
+            <a href="https://wa.me/212673225380" target="_blank" class="social-btn glass-card p-2 rounded-full hover:bg-amber-500/20 transition" title="واتساب">
+              <img src="https://cdn.jsdelivr.net/npm/simple-icons@v8/icons/whatsapp.svg" alt="WhatsApp" style="filter: invert(1); width: 24px; height: 24px;">
+            </a>
+            <a href="mailto:mouhamedchop25@gmail.com" class="social-btn glass-card p-2 rounded-full hover:bg-amber-500/20 transition" title="بريد إلكتروني">
+              <img src="https://cdn.jsdelivr.net/npm/simple-icons@v8/icons/gmail.svg" alt="Gmail" style="filter: invert(1); width: 24px; height: 24px;">
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- تذييل -->
+    <footer class="text-center py-8 text-xs text-zinc-600">
+      <p>© 2025 Studio Blur. جميع الحقوق محفوظة. | <a href="https://mouhamedtech69-hub.github.io/Studio-Blur/" target="_blank" class="underline">الموقع الرسمي</a> | <span class="cursor-pointer underline" onclick="openModal('privacy')">سياسة الخصوصية</span></p>
+    </footer>
+
+  </div>
+
+  <!-- ========== مودال الإشتراك Pro ========== -->
+  <div id="proModal" class="fixed inset-0 modal-overlay hidden flex items-center justify-center z-50 p-4" onclick="if(event.target===this) closeProModal()">
+    <div class="glass-panel rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 border border-zinc-700 shadow-2xl text-center">
+      <div class="inline-flex p-3 bg-amber-500/10 rounded-full mb-3">
+        <i data-lucide="crown" class="w-8 h-8 text-amber-400"></i>
+      </div>
+      <h2 class="text-2xl font-bold mb-1">Studio Blur Pro</h2>
+      <p class="text-zinc-400 text-sm mb-4">أطلق العنان لإبداعك مع جميع الميزات الحصرية</p>
+      
+      <div class="grid grid-cols-2 gap-2 mb-4">
+        <div class="glass-card p-3 rounded-xl"><span class="block text-lg font-bold">$2</span><span class="text-xs text-zinc-400">أسبوعي</span></div>
+        <div class="glass-card p-3 rounded-xl"><span class="block text-lg font-bold">$5</span><span class="text-xs text-zinc-400">شهري</span></div>
+        <div class="glass-card p-3 rounded-xl"><span class="block text-lg font-bold">$15</span><span class="text-xs text-zinc-400">سنوي</span></div>
+        <div class="glass-card p-3 rounded-xl"><span class="block text-lg font-bold">$45</span><span class="text-xs text-zinc-400">مدى الحياة</span></div>
+      </div>
+
+      <ul class="text-sm space-y-2 mb-6 text-right">
+        <li class="flex items-center gap-2"><i data-lucide="check-circle" class="w-4 h-4 text-green-400"></i> جميع أنواع الضبابية المتقدمة</li>
+        <li class="flex items-center gap-2"><i data-lucide="check-circle" class="w-4 h-4 text-green-400"></i> فلاتر سينمائية حصرية</li>
+        <li class="flex items-center gap-2"><i data-lucide="check-circle" class="w-4 h-4 text-green-400"></i> إزالة الإعلانات نهائياً</li>
+        <li class="flex items-center gap-2"><i data-lucide="check-circle" class="w-4 h-4 text-green-400"></i> تصدير بجودة 4K غير محدود</li>
+        <li class="flex items-center gap-2"><i data-lucide="check-circle" class="w-4 h-4 text-green-400"></i> دعم فني مباشر عبر الواتساب</li>
+      </ul>
+
+      <button onclick="simulatePurchase()" class="w-full py-3 bg-gradient-to-r from-amber-500 to-amber-600 text-black rounded-xl font-bold text-lg hover:scale-105 transition">تفعيل Pro الآن</button>
+      <button onclick="closeProModal()" class="w-full mt-2 text-zinc-400 text-sm">لاحقاً</button>
+    </div>
+  </div>
+
+  <!-- ========== مودال عام (سياسة الخصوصية، من نحن) ========== -->
+  <div id="generalModal" class="fixed inset-0 modal-overlay hidden flex items-center justify-center z-50 p-4" onclick="if(event.target===this) closeGeneralModal()">
+    <div class="glass-panel rounded-2xl max-w-md w-full max-h-[80vh] overflow-y-auto p-6 border border-zinc-700 shadow-2xl" id="generalModalContent">
+      <!-- المحتوى يحقن ديناميكياً -->
+    </div>
+  </div>
+
+  <!-- Toast إشعار -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 glass-panel rounded-xl px-5 py-3 flex items-center gap-2 transition-all duration-300 opacity-0 translate-y-4 pointer-events-none z-50">
+    <i id="toastIcon" data-lucide="info" class="w-4 h-4 text-amber-400 shrink-0"></i>
+    <span id="toastMsg" class="text-xs md:text-sm"></span>
+  </div>
+
+  <script>
+    (function() {
+      // تهيئة الأيقونات
+      lucide.createIcons();
+
+      // عناصر المودال
+      const proModal = document.getElementById('proModal');
+      const generalModal = document.getElementById('generalModal');
+      const generalModalContent = document.getElementById('generalModalContent');
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMsg');
+      const toastIcon = document.getElementById('toastIcon');
+
+      // دوال الإشعارات
+      function showToast(msg, type = 'info') {
+        toastMsg.textContent = msg;
+        toastIcon.setAttribute('data-lucide', type === 'ok' ? 'check-circle' : 'info');
+        toastIcon.className = `w-4 h-4 ${type === 'ok' ? 'text-green-400' : 'text-amber-400'} shrink-0`;
+        lucide.createIcons({ icons: [toastIcon] });
+        toast.classList.remove('opacity-0', 'translate-y-4');
+        setTimeout(() => toast.classList.add('opacity-0', 'translate-y-4'), 3000);
+      }
+
+      // التحكم في المودالات
+      window.openProModal = function() {
+        proModal.classList.remove('hidden');
+        lucide.createIcons();
+      };
+      window.closeProModal = function() {
+        proModal.classList.add('hidden');
+      };
+      window.simulatePurchase = function() {
+        closeProModal();
+        showToast('🎉 تم تفعيل Pro بنجاح! استمتع بجميع الميزات.', 'ok');
+      };
+
+      window.openModal = function(type) {
+        let html = '';
+        if (type === 'privacy') {
+          html = `
+            <h3 class="text-xl font-bold mb-3">سياسة الخصوصية</h3>
+            <p class="text-sm text-zinc-300 leading-relaxed mb-2">نحن نلتزم بحماية خصوصيتك. تطبيق Studio Blur لا يقوم بجمع أي بيانات شخصية أو صور. جميع عمليات التحرير تتم محلياً على جهازك ولا يتم رفع أي محتوى إلى خوادم خارجية.</p>
+            <p class="text-sm text-zinc-400">للاستفسار: <a href="mailto:mouhamedchop25@gmail.com" class="underline text-amber-400">mouhamedchop25@gmail.com</a></p>
+          `;
+        } else if (type === 'about') {
+          html = `
+            <h3 class="text-xl font-bold mb-3">من نحن</h3>
+            <p class="text-sm text-zinc-300 leading-relaxed">Studio Blur هو محرر صور احترافي للهاتف يهدف إلى توفير أدوات ضبابية وفلاتر سينمائية عالية الجودة. نؤمن بأن الإبداع يجب أن يكون في متناول الجميع.</p>
+          `;
+        }
+        generalModalContent.innerHTML = html;
+        generalModal.classList.remove('hidden');
+        lucide.createIcons();
+      };
+      window.closeGeneralModal = function() {
+        generalModal.classList.add('hidden');
+      };
+
+      // إضافة مستمع للأزرار الخارجية
+      document.querySelectorAll('[onclick="openModal(\'privacy\')"]').forEach(el => {
+        el.addEventListener('click', (e) => { e.preventDefault(); openModal('privacy'); });
+      });
+
+    })();
+  </script>
+</body>
+</html>
