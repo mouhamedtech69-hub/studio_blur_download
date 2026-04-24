@@ -118,6 +118,21 @@
       height: 100%;
       object-fit: cover;
     }
+    /* تأثير نبض للزر */
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4); }
+      70% { box-shadow: 0 0 0 10px rgba(245, 158, 11, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+    }
+    .pulse-animation {
+      animation: pulse 2s infinite;
+    }
+    /* زر معطل */
+    .disabled-btn {
+      opacity: 0.6;
+      pointer-events: none;
+      filter: grayscale(30%);
+    }
   </style>
 </head>
 <body class="relative">
@@ -159,12 +174,14 @@
       </p>
       
       <div class="flex flex-wrap justify-center gap-4">
-        <a href="https://apkpure.com/p/blur.studio" target="_blank" class="glass-card px-6 py-3 rounded-xl font-bold text-lg flex items-center gap-2 bg-amber-500/10 hover:bg-amber-500/20 border-amber-500/30 transition">
+        <!-- زر التحميل من APKPure -->
+        <button onclick="handleDownload('https://apkpure.com/p/blur.studio')" class="glass-card px-6 py-3 rounded-xl font-bold text-lg flex items-center gap-2 bg-amber-500/10 hover:bg-amber-500/20 border-amber-500/30 transition">
           <i data-lucide="download" class="w-5 h-5"></i> تحميل من APKPure
-        </a>
-        <a href="https://www.mediafire.com/file/0e8bv8e6b7qcyzo/app4004377-co7qhg.apk/file" target="_blank" class="glass-card px-6 py-3 rounded-xl font-bold text-lg flex items-center gap-2 bg-blue-500/10 hover:bg-blue-500/20 border-blue-500/30 transition">
+        </button>
+        <!-- زر التحميل من MediaFire -->
+        <button onclick="handleDownload('https://www.mediafire.com/file/0e8bv8e6b7qcyzo/app4004377-co7qhg.apk/file')" class="glass-card px-6 py-3 rounded-xl font-bold text-lg flex items-center gap-2 bg-blue-500/10 hover:bg-blue-500/20 border-blue-500/30 transition">
           <i data-lucide="hard-drive" class="w-5 h-5"></i> تحميل من MediaFire
-        </a>
+        </button>
       </div>
     </section>
 
@@ -339,6 +356,26 @@
     </div>
   </div>
 
+  <!-- ========== مودال سمارت لينك (إلزامي) ========== -->
+  <div id="smartLinkModal" class="fixed inset-0 modal-overlay hidden flex items-center justify-center z-50 p-4" onclick="if(event.target===this) closeSmartLinkModal()">
+    <div class="glass-panel rounded-2xl max-w-sm w-full p-6 border border-zinc-700 shadow-2xl text-center">
+      <div class="inline-flex p-3 bg-green-500/10 rounded-full mb-3">
+        <i data-lucide="external-link" class="w-8 h-8 text-green-400"></i>
+      </div>
+      <h3 class="text-xl font-bold mb-2">خطوة إلزامية قبل التحميل</h3>
+      <p class="text-zinc-300 text-sm mb-4">يجب عليك فتح الرابط التالي لدعم التطوير، ثم العودة للضغط على زر "متابعة التحميل".</p>
+      
+      <a id="smartLinkUrl" href="#" target="_blank" class="inline-block w-full py-3 bg-green-500/20 border border-green-500/40 rounded-xl font-bold text-green-400 hover:bg-green-500/30 transition mb-3">
+        <i data-lucide="mouse-pointer-click" class="w-4 h-4 inline ml-1"></i> اضغط هنا للمتابعة
+      </a>
+      
+      <button id="continueDownloadBtn" class="w-full py-3 bg-gradient-to-r from-amber-500 to-amber-600 text-black rounded-xl font-bold text-lg transition disabled-btn" disabled>
+        <i data-lucide="lock" class="w-4 h-4 inline ml-1"></i> متابعة التحميل (الرابط مطلوب)
+      </button>
+      <button onclick="closeSmartLinkModal()" class="w-full mt-2 text-zinc-400 text-sm">إلغاء</button>
+    </div>
+  </div>
+
   <!-- Toast إشعار -->
   <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 glass-panel rounded-xl px-5 py-3 flex items-center gap-2 transition-all duration-300 opacity-0 translate-y-4 pointer-events-none z-50">
     <i id="toastIcon" data-lucide="info" class="w-4 h-4 text-amber-400 shrink-0"></i>
@@ -354,9 +391,19 @@
       const proModal = document.getElementById('proModal');
       const generalModal = document.getElementById('generalModal');
       const generalModalContent = document.getElementById('generalModalContent');
+      const smartLinkModal = document.getElementById('smartLinkModal');
+      const smartLinkUrl = document.getElementById('smartLinkUrl');
+      const continueDownloadBtn = document.getElementById('continueDownloadBtn');
       const toast = document.getElementById('toast');
       const toastMsg = document.getElementById('toastMsg');
       const toastIcon = document.getElementById('toastIcon');
+
+      // رابط سمارت لينك
+      const SMART_LINK = 'https://www.profitablecpmratenetwork.com/avgwhkcjvr?key=43fd03fec1e87fdb951483f9eb35a7fe';
+      
+      // متغير لتخزين رابط التحميل النهائي
+      let pendingDownloadUrl = null;
+      let isSmartLinkOpened = false;
 
       // دوال الإشعارات
       function showToast(msg, type = 'info') {
@@ -368,7 +415,57 @@
         setTimeout(() => toast.classList.add('opacity-0', 'translate-y-4'), 3000);
       }
 
-      // التحكم في المودالات
+      // دالة معالجة التحميل
+      window.handleDownload = function(downloadUrl) {
+        pendingDownloadUrl = downloadUrl;
+        isSmartLinkOpened = false;
+        
+        // تحديث واجهة المودال
+        smartLinkUrl.href = SMART_LINK;
+        continueDownloadBtn.classList.add('disabled-btn');
+        continueDownloadBtn.disabled = true;
+        continueDownloadBtn.innerHTML = '<i data-lucide="lock" class="w-4 h-4 inline ml-1"></i> متابعة التحميل (الرابط مطلوب)';
+        lucide.createIcons();
+        
+        smartLinkModal.classList.remove('hidden');
+        lucide.createIcons();
+      };
+
+      // تفعيل زر التحميل عند فتح السمارت لينك
+      smartLinkUrl.addEventListener('click', function(e) {
+        // ننتظر قليلاً للتأكد من فتح الرابط
+        setTimeout(() => {
+          isSmartLinkOpened = true;
+          continueDownloadBtn.classList.remove('disabled-btn');
+          continueDownloadBtn.disabled = false;
+          continueDownloadBtn.innerHTML = '<i data-lucide="download" class="w-4 h-4 inline ml-1"></i> متابعة التحميل الآن';
+          lucide.createIcons();
+          showToast('تم فتح الرابط، يمكنك الآن متابعة التحميل', 'ok');
+        }, 500);
+      });
+
+      // متابعة التحميل بعد فتح الرابط
+      continueDownloadBtn.addEventListener('click', function() {
+        if (!isSmartLinkOpened) {
+          showToast('يجب فتح الرابط أولاً!', 'info');
+          return;
+        }
+        
+        if (pendingDownloadUrl) {
+          window.open(pendingDownloadUrl, '_blank');
+          closeSmartLinkModal();
+          showToast('جارٍ التحميل... شكراً لدعمك!', 'ok');
+        }
+      });
+
+      // إغلاق مودال سمارت لينك
+      window.closeSmartLinkModal = function() {
+        smartLinkModal.classList.add('hidden');
+        pendingDownloadUrl = null;
+        isSmartLinkOpened = false;
+      };
+
+      // التحكم في المودالات الأخرى
       window.openProModal = function() {
         proModal.classList.remove('hidden');
         lucide.createIcons();
